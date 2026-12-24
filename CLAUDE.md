@@ -37,6 +37,8 @@ These are the rules of the whole ToolSnap team, for people and AI assistants ali
 - `site/server.js` must answer like the real API. After changing it run `npm test`: `tests/recorded.json` holds real answers.
 - An unknown route answers 501 and is logged. Never add a silent fallback.
 - No server, keys, analytics or saved state. `site/bridge.js` replaces browser storage, because other sites share this domain.
+- The closed phone must stay asleep: no frames, no requests. The app loads only after the button is pressed.
+- Do not force the Flutter accessibility tree on visitors: only the tests turn it on (`?checks`).
 - Photos only under CC0 or public domain, with a line in `site/photos/ATTRIBUTION.md`.
 - Before a pull request: `npm run format:check`, `npm test`, `npm run build`, `npm run test:browser`;
   after changing `site/server.js` also `npm run test:buttons`.

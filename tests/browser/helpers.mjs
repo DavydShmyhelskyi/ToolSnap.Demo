@@ -23,7 +23,7 @@ export const open = async ({ width = 1440, height = 900, port = PORT, phone = fa
     if (url.protocol.startsWith("http") && url.host !== own) outside.add(url.host);
   });
   await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
-  await page.goto(`${LIVE ?? `http://127.0.0.1:${port}/ToolSnap.Demo/`}?quiet`);
+  await page.goto(`${LIVE ?? `http://127.0.0.1:${port}/ToolSnap.Demo/`}?quiet&checks`);
   const panel = page.frameLocator("#panel");
   await panel.getByText("Потребує уваги").first().waitFor({ timeout: 45_000 });
   await page.waitForTimeout(700);

@@ -53,8 +53,14 @@ if (parts.includes("app")) {
   const folder = ".build/app";
   checkout("Flutter", folder);
   await cp("overlay/app", folder, { recursive: true });
+  await patch(
+    `${folder}/lib/data/sync/sync_service.dart`,
+    "import 'dart:io' show IOException;",
+    "import '../../demo/io_stub.dart' show IOException;",
+  );
   run("flutter", ["pub", "get"], folder);
-  const args = ["build", "web", "--release", "-t", "lib/main_demo.dart", "--no-web-resources-cdn", "--no-wasm-dry-run"];
+  // WebAssembly малює помітно плавніше; для браузерів без нього в збірці лишається варіант на JavaScript.
+  const args = ["build", "web", "--release", "-t", "lib/main_demo.dart", "--no-web-resources-cdn", "--wasm"];
   run("flutter", [...args, `--base-href=${BASE}app/`, "--dart-define=API_BASE_URL=https://api.demo.invalid"], folder);
   await rm("dist/app", { recursive: true, force: true });
   // Карти символів потрібні лише розробникам Flutter, а важать більше за сам застосунок.

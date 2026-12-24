@@ -14,7 +14,7 @@ const loadPhoto = (name) => {
   return photos.get(name);
 };
 
-const phone = { user: null, push: null, open: null, route: null };
+const phone = { user: null, push: null, open: null, wake: null };
 const failures = [];
 
 const refreshPanel = () => {
@@ -22,17 +22,30 @@ const refreshPanel = () => {
   // Панель сама перечитує дані, коли вкладка знову стає видимою: інших змін у ній не треба.
   panel?.dispatchEvent(new panel.Event("visibilitychange"));
 };
+// Закритий телефон спить: зміни й останнє сповіщення чекають, поки його відкриють.
+const isOpen = () => !$("phone").hidden;
+let missed = null;
+const wakePhone = () => {
+  phone.wake?.();
+  if (missed) deliver(missed);
+  missed = null;
+};
+const deliver = ({ title, body, route }) => {
+  if (!isOpen()) missed = title || !missed ? { title, body, route } : missed;
+  else if (phone.push) phone.push(title, body, route);
+  else toast(title, body, route);
+};
 let waiting;
 const server = createServer(data, {
   loadPhoto,
   onChange: ({ client }) => {
     clearTimeout(waiting);
-    waiting = setTimeout(() => (client === "app" ? refreshPanel() : phone.push?.("", "", "")), 150);
+    // Порожнє сповіщення лише просить застосунок синхронізуватися.
+    waiting = setTimeout(() => (client === "app" ? refreshPanel() : deliver({ title: "", body: "", route: "" })), 150);
   },
-  onPush: ({ userId, title, body, route }) => {
-    if (userId !== phone.user) return;
+  onPush: (push) => {
     // Застосунок покаже сповіщення сам і заодно синхронізується.
-    setTimeout(() => (phone.push ? phone.push(title, body, route) : toast(title, body, route)), 400);
+    if (push.userId === phone.user) setTimeout(() => deliver(push), 400);
   },
 });
 
@@ -100,6 +113,8 @@ window.toolsnapShell = {
     return storages.get(key);
   },
   failed: (client, message) => failures.push(`${client}: ${message}`),
+  phoneOpen: isOpen,
+  onPhoneOpen: (handler) => (phone.wake = handler),
   phone: () => {
     const session = server.sessionOf(phone.user);
     const { accessToken, refreshToken, ...user } = session;
@@ -109,6 +124,7 @@ window.toolsnapShell = {
       token: accessToken,
       refresh: refreshToken,
       photosUrl: new URL("photos/", here).href,
+      checks: new URLSearchParams(window.location.search).has("checks"),
       shots: JSON.stringify(SHOTS.map(([file, label]) => ({ file, label }))),
       get stickers() {
         return JSON.stringify(server.stickers());
@@ -125,6 +141,8 @@ window.toolsnapShell = {
       ready: () => ($("app-loading").hidden = true),
     };
   },
+  // Відкрити екран застосунку за адресою, як натискання на сповіщення: для перевірок і замірів.
+  open: (route) => phone.open?.(route),
   // Для автоматичної перевірки (tests/): чого демо не вміє і що впало.
   report: () => ({ missing: server.missing, failures }),
 };
@@ -132,7 +150,7 @@ const { accessToken: _a, refreshToken: _r, ...userInfo } = ownerSession;
 window.toolsnapShell.storage("panel", "localStorage").set("user_info", JSON.stringify(userInfo));
 
 const startApp = () => {
-  Object.assign(phone, { push: null, open: null });
+  Object.assign(phone, { push: null, open: null, wake: null });
   $("toast").hidden = true;
   $("app-loading").hidden = false;
   $("app").src = new URL("app/index.html", here).href;
@@ -160,6 +178,7 @@ $("phone-toggle").onclick = () => {
   $("phone-toggle").setAttribute("aria-expanded", String(open));
   $("phone-toggle").textContent = open ? "Закрити телефон" : "Відкрити телефон";
   if (open && !$("app").src) startApp();
+  else if (open) wakePhone();
 };
 $("restart").onclick = () => window.location.reload();
 $("hint-open").onclick = () => $("hint").showModal();
