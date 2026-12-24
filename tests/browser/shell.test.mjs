@@ -35,3 +35,48 @@ test("оболонка: позначка, документація, «Почат
     await demo.close();
   }
 });
+
+test("закритий телефон не малює й не синхронізується, а відкритий наздоганяє", async () => {
+  const demo = await open({ port: 5389 });
+  const { page, app } = demo;
+  try {
+    assert.equal(
+      await page.locator("#app").getAttribute("src"),
+      null,
+      "застосунок не вантажиться до натискання кнопки",
+    );
+    await demo.openPhone();
+    await app
+      .getByRole("button", { name: /Відкрити меню/ })
+      .first()
+      .waitFor();
+    await page.evaluate(() => {
+      const { handle } = window.toolsnapShell;
+      window.requests = [];
+      window.toolsnapShell.handle = (request) => (
+        window.requests.push(`${request.client} ${request.path}`),
+        handle(request)
+      );
+      const inside = document.getElementById("app").contentWindow;
+      window.frames_ = 0;
+      const step = () => (window.frames_++, inside.requestAnimationFrame(step));
+      step();
+    });
+    await page.locator("#phone-toggle").click();
+    await page.waitForTimeout(300);
+    const drawn = await page.evaluate(() => window.frames_);
+    await demo.go("/work-reports");
+    await demo.panel.getByRole("button", { name: "Прийнято" }).first().click();
+    await page.waitForTimeout(1500);
+    assert.equal(await page.evaluate(() => window.frames_), drawn, "закритий телефон малює");
+    const asked = () => page.evaluate(() => window.requests.filter((r) => r.startsWith("app")));
+    assert.deepEqual(await asked(), []);
+
+    await page.locator("#phone-toggle").click();
+    await page.locator("#toast").getByText("Фотозвіт прийнято").waitFor({ timeout: 10_000 });
+    await page.waitForFunction(() => window.requests.some((r) => r.startsWith("app") && r.includes("sync")));
+    assert.ok((await page.evaluate(() => window.frames_)) > drawn);
+  } finally {
+    await demo.close();
+  }
+});

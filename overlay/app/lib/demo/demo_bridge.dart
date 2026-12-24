@@ -12,6 +12,9 @@ extension type DemoBridge(JSObject _) implements JSObject {
   external String get refresh;
   external String get photosUrl;
 
+  /// Сторінку відкрили автоматичні перевірки.
+  external bool get checks;
+
   /// Які знімки може «зробити» камера: `[{"file", "label"}]`.
   external String get shots;
 

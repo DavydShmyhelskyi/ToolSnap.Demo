@@ -62,7 +62,14 @@
     });
   };
 
-  if (client === "app") window.toolsnapDemo = shell.phone(window);
+  if (client === "app") {
+    window.toolsnapDemo = shell.phone(window);
+    // Закритий телефон не малює: його кадри чекають, поки телефон відкриють.
+    const draw = window.requestAnimationFrame.bind(window);
+    const waiting = [];
+    window.requestAnimationFrame = (frame) => (shell.phoneOpen() ? draw(frame) : waiting.push(frame) && 0);
+    shell.onPhoneOpen(() => waiting.splice(0).forEach((frame) => draw(frame)));
+  }
   window.addEventListener("error", (event) => shell.failed(client, event.message));
   window.addEventListener("unhandledrejection", (event) => shell.failed(client, String(event.reason)));
 })();

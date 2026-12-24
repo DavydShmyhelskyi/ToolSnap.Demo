@@ -29,8 +29,13 @@ const form = (name, port, run) =>
     };
     const seen = async (path, pattern) => {
       await demo.go(path);
-      await wait(1200);
-      assert.match(await main.first().innerText(), pattern);
+      let text = "";
+      // Скільки малюється список, залежить від комп'ютера: чекаємо на текст, а не сталий час.
+      for (let i = 0; i < 40 && !pattern.test(text); i++) {
+        await wait(250);
+        text = await main.first().innerText();
+      }
+      assert.match(text, pattern);
     };
     try {
       await run({ ...demo, main, wait, pick, save, seen });

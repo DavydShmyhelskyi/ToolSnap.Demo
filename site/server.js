@@ -17,6 +17,7 @@ class Refusal extends Error {
 const refuse = (status, message, code) => {
   throw new Refusal(status, message, code);
 };
+const byAlphabet = new Intl.Collator("uk", { sensitivity: "base" });
 const uuid = () => crypto.randomUUID();
 const lower = (value) => String(value ?? "").toLowerCase();
 const isDate = /^\d{4}-\d\d-\d\dT\d\d:\d\d/;
@@ -2464,7 +2465,7 @@ export function createServer(
       list = [...list].sort((a, b) => {
         const [x, y] = [a[sort], b[sort]];
         if (x === null || y === null) return (x === null) - (y === null);
-        return side * (typeof x === "string" ? x.localeCompare(y, "uk", { sensitivity: "base" }) : x - y);
+        return side * (typeof x === "string" ? byAlphabet.compare(x, y) : x - y);
       });
     }
     const from = Math.max(0, Number(query.get("_from")) || 0);

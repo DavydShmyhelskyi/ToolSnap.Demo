@@ -58,7 +58,8 @@ Future<void> main() async {
       child: const ToolSnapApp(),
     ),
   );
-  // Без дерева доступності кнопки не бачать ні читачі екрана, ні автоматичні перевірки.
-  SemanticsBinding.instance.ensureSemantics();
+  // Дерево доступності перебудовується на кожен кадр прокручування, тому зазвичай його немає:
+  // читач екрана вмикає його сам, а автоматичні перевірки — адресою з `?checks`.
+  if (demoBridge.checks) SemanticsBinding.instance.ensureSemantics();
   demoBridge.ready();
 }
