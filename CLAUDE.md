@@ -5,7 +5,7 @@ real, what is imitated and how to build.
 
 ## Team rules
 
-These are the rules of the whole ToolSnap team, for people and AI assistants alike. `CONTRIBUTING.md` has the full process.
+These are the rules of the whole ToolSnap team, for people and AI assistants alike. The full process is in `CONTRIBUTING.md` of `ToolSnap.Server`.
 
 - **Order of work:** issue with yes/no acceptance criteria → short branch `type/topic` → pull request → green CI → squash merge.
   Nobody pushes to the default branch; it is protected.
@@ -15,8 +15,8 @@ These are the rules of the whole ToolSnap team, for people and AI assistants ali
   formatting and a workflow change each go in their own pull request.
 - **Conventional Commits** in Ukrainian: `feat: …`, `fix: …`, `docs: …`. The pull request title becomes the commit.
 - **Undo with `revert`,** never with `reset` and a force push. A published tag is never moved.
-- **Every code change comes with its documentation.** In the same pull request update whatever the change made untrue: `README.md`,
-  `docs/`, the public site `docs/site/` with its screenshots, `CHANGELOG.md` (`Unreleased`), these instructions. If nothing needs
+- **Every code change comes with its documentation.** In the same pull request update whatever the change made untrue: `README.md`
+  and these instructions. If nothing needs
   updating, say so in the pull request.
 - **Refactoring keeps behaviour:** tests pass before and after without being edited.
 - **A test must be able to fail:** run it against the code without your change. Never skip, delete or weaken a test or a CI check to get
@@ -38,4 +38,5 @@ These are the rules of the whole ToolSnap team, for people and AI assistants ali
 - An unknown route answers 501 and is logged. Never add a silent fallback.
 - No server, keys, analytics or saved state. `site/bridge.js` replaces browser storage, because other sites share this domain.
 - Photos only under CC0 or public domain, with a line in `site/photos/ATTRIBUTION.md`.
-- Before a pull request: `npm run format:check`, `npm test`, `npm run build`, `npm run test:browser`.
+- Before a pull request: `npm run format:check`, `npm test`, `npm run build`, `npm run test:browser`;
+  after changing `site/server.js` also `npm run test:buttons`.

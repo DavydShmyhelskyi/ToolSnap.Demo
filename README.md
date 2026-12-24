@@ -39,6 +39,7 @@ npm run build          # бере панель і застосунок із ко
 npm run serve          # http://127.0.0.1:5310/ToolSnap.Demo/
 npm test               # звірка зі справжнім API і сценарії
 npm run test:browser   # усі сторінки й дії в Chrome; DEMO_URL=… перевіряє опубліковане
+npm run test:buttons   # натискає кожну кнопку панелі; близько двох хвилин, у CI не входить
 ```
 
 ```
