@@ -101,10 +101,14 @@ for (const [device, { viewport, slow }] of Object.entries(DEVICES)) {
   await wait(4000);
   row["телефон відкрито: спокій"] = await idle();
   const app = page.frameLocator("#app");
-  await app
-    .getByRole("button", { name: /Де інструмент/ })
-    .first()
-    .click();
+  // Без дерева доступності кнопок у DOM немає: екран відкриває оболонка.
+  if (await page.evaluate(() => Boolean(window.toolsnapShell.open)))
+    await page.evaluate(() => window.toolsnapShell.open("/where"));
+  else
+    await app
+      .getByRole("button", { name: /Де інструмент/ })
+      .first()
+      .click();
   await wait(2500);
   const [x, y] = await center("#app");
   row["телефон: прокручування"] = await frames(() => wheel(x, y));
