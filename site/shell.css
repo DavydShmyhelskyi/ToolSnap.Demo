@@ -211,11 +211,29 @@ dialog li {
   nav {
     margin-left: 0;
     width: 100%;
-    gap: 6px;
+    gap: 4px;
   }
-  nav button,
+  nav > button,
   nav summary {
-    padding: 6px 9px;
+    padding: 4px 6px;
+    min-height: 34px;
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  nav > * {
+    flex: 1 1 45%;
+    text-align: center;
+  }
+  .brand {
+    font-size: 16px;
+  }
+  #phone label {
+    white-space: nowrap;
+  }
+  #phone select {
+    min-width: 0;
+    min-height: 32px;
+    padding: 3px 8px;
   }
   .badge {
     font-size: 13px;
@@ -241,5 +259,12 @@ dialog li {
   }
   #app {
     border-radius: 0;
+  }
+}
+
+/* Широкий, але невисокий екран (телефон боком, планшет): усе в один рядок. */
+@media (min-width: 560px) and (max-width: 900px) {
+  nav > * {
+    flex: 1 1 auto;
   }
 }

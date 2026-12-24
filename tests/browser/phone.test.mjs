@@ -187,4 +187,23 @@ describe("телефон і панель", { concurrency: 4 }, () => {
     },
     "Олена Ковальчук — власниця компанії",
   );
+
+  scenario("фотозвіт із телефона — у «Фотозвітах» панелі", 5409, async (d) => {
+    await d.go("/work-reports");
+    await d.menu(/^Робота/);
+    await d.tap(/^Фотозвіти/, "tab");
+    await d.tap(/^Новий звіт/);
+    await d.shoot("Електрощит");
+    await d.type("Що зроблено", "Щит готовий");
+    await d.tap(/^Надіслати звіт/);
+    await d.inPanel(/Щит готовий/);
+  });
+
+  scenario("знайти техніку за номером", 5410, async (d) => {
+    await d.go("/vehicle-assignments");
+    await d.menu(/^Техніка/);
+    await d.tap(/^Взяти транспорт/);
+    await d.type(/Номерний знак/, "4409");
+    await d.onPhone(/AA\s?4409/);
+  });
 });
