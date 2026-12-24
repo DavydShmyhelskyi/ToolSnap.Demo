@@ -23,15 +23,22 @@ const checkout = (repository, folder) => {
   run("git", ["checkout", "-q", "--force", sources[repository]], folder);
 };
 
+/** Заміна у скопійованому коді; якщо місця вже немає, збірка зупиняється, а не мовчить. */
+const patch = async (file, what, replacement) => {
+  const before = await readFile(file, "utf8");
+  const after = before.replace(what, replacement);
+  if (after === before) throw new Error(`Немає що замінити у ${file}: ${what}`);
+  await writeFile(file, after);
+};
+
 if (parts.includes("panel")) {
   const folder = ".build/panel";
   checkout("AdminReact", folder);
   // react-admin у робочій збірці повідомляє розробникам адресу сайту; демо нікуди нічого не надсилає.
-  const admin = `${folder}/src/admin/AdminApp.jsx`;
-  const source = await readFile(admin, "utf8");
-  if (!source.includes("disableTelemetry"))
-    await writeFile(admin, source.replace(/<Admin\r?\n/, "<Admin\n      disableTelemetry\n"));
-  if (!(await readFile(admin, "utf8")).includes("disableTelemetry")) throw new Error("Телеметрію не вимкнено");
+  await patch(`${folder}/src/admin/AdminApp.jsx`, /<Admin\r?\n/, "<Admin\n      disableTelemetry\n");
+  // Панель живе не в корені домену, а логотип шукає від кореня.
+  for (const file of ["admin/layout/Layout.jsx", "pages/sign-in/SignIn.jsx"])
+    await patch(`${folder}/src/${file}`, /url\(\/logo\.png\)/g, `url(${BASE}panel/logo.png)`);
   run("npm", ["ci", "--no-audit", "--no-fund"], folder);
   run("npx", ["vite", "build", `--base=${BASE}panel/`], folder);
   await rm("dist/panel", { recursive: true, force: true });
