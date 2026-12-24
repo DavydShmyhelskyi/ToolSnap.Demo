@@ -1,0 +1,3 @@
+dependency_overrides:
+  sqlite3:
+    path: stubs/sqlite3

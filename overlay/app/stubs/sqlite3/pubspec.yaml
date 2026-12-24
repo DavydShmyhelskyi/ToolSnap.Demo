@@ -1,0 +1,6 @@
+name: sqlite3
+description: Заглушка для браузера. База демо живе в пам'яті, а застосунок бере звідси лише тип помилки.
+version: 3.9.3
+publish_to: none
+environment:
+  sdk: ^3.8.0

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ToolSnap — демонстрація</title>
+    <meta
+      name="description"
+      content="Облік інструменту й техніки будівельної компанії: спробуйте панель адміністратора й мобільний застосунок просто в браузері. Дані вигадані."
+    />
+    <link rel="icon" href="panel/favicon.png" />
+    <link rel="stylesheet" href="shell.css" />
+  </head>
+  <body>
+    <header>
+      <strong class="brand">ToolSnap</strong>
+      <span class="badge" id="badge">Демонстрація, дані вигадані</span>
+      <nav aria-label="Посилання">
+        <details class="docs">
+          <summary>Документація</summary>
+          <div>
+            <a href="https://davydshmyhelskyi.github.io/ToolSnap.AdminReact/" target="_blank" rel="noopener">Панель</a>
+            <a href="https://davydshmyhelskyi.github.io/ToolSnap.Flutter/" target="_blank" rel="noopener">Застосунок</a>
+            <a href="https://davydshmyhelskyi.github.io/ToolSnap.Server/" target="_blank" rel="noopener">Сервер</a>
+            <a href="https://github.com/DavydShmyhelskyi/ToolSnap.Demo" target="_blank" rel="noopener">Про це демо</a>
+          </div>
+        </details>
+        <button type="button" id="hint-open">Що спробувати</button>
+        <button type="button" id="restart">Почати спочатку</button>
+        <button type="button" id="phone-toggle" class="primary" aria-expanded="false" aria-controls="phone">
+          Відкрити телефон
+        </button>
+      </nav>
+    </header>
+    <main>
+      <iframe id="panel" title="Панель адміністратора ToolSnap"></iframe>
+      <aside id="phone" hidden aria-label="Телефон працівника">
+        <label>
+          У руках:
+          <select id="person"></select>
+        </label>
+        <div class="device">
+          <div id="toast" role="status" hidden></div>
+          <iframe id="app" title="Мобільний застосунок ToolSnap"></iframe>
+          <p id="app-loading">Застосунок завантажується…</p>
+        </div>
+      </aside>
+    </main>
+    <dialog id="hint">
+      <h1>Спробуйте ToolSnap самі</h1>
+      <p>
+        Це справжні екрани панелі й застосунку. Замість сервера — пам'ять цієї сторінки: нічого не зберігається й нікуди
+        не надсилається.
+      </p>
+      <ol>
+        <li>Натисніть «Відкрити телефон»: його тримає працівник Андрій. PIN-код, якщо попросить, — <b>1234</b>.</li>
+        <li>
+          На телефоні оберіть «Взяти», «зніміть» дриль, підтвердьте. У панелі відкрийте «Видачі» — новий запис уже там.
+        </li>
+        <li>Поверніть дриль, обравши знімок із тріщиною: у панелі з'явиться запис у «Перевірках фото».</li>
+        <li>Змініть, хто тримає телефон, і передайте інструмент колезі.</li>
+      </ol>
+      <p>Камеру, розпізнавання, сповіщення й геолокацію тут імітовано. «Почати спочатку» повертає початкові дані.</p>
+      <form method="dialog"><button class="primary" autofocus>Почати</button></form>
+    </dialog>
+    <noscript>Для демонстрації потрібен JavaScript.</noscript>
+    <script type="module" src="shell.js"></script>
+  </body>
+</html>

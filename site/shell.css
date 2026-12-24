@@ -1,0 +1,245 @@
+:root {
+  color-scheme: light;
+  --ink: #17212b;
+  --line: #d5dbe1;
+  --accent: #b45309;
+  font:
+    15px/1.45 system-ui,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  color: var(--ink);
+  background: #eef1f4;
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  padding: 8px 14px;
+  background: #fff;
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  font-size: 18px;
+}
+.badge {
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: #fef3c7;
+  color: #78350f;
+  font-weight: 600;
+}
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-left: auto;
+  align-items: center;
+}
+button,
+summary,
+select {
+  font: inherit;
+  padding: 7px 12px;
+  min-height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+}
+button:hover,
+summary:hover {
+  border-color: #8a97a5;
+}
+button:focus-visible,
+summary:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: 3px solid #2563eb;
+  outline-offset: 1px;
+}
+.primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+.docs {
+  position: relative;
+}
+.docs summary {
+  list-style: none;
+}
+.docs summary::-webkit-details-marker {
+  display: none;
+}
+.docs summary::after {
+  content: " ▾";
+}
+.docs > div {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  top: calc(100% + 4px);
+  min-width: 170px;
+  padding: 6px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 15%);
+}
+.docs a {
+  display: block;
+  padding: 8px 10px;
+  color: inherit;
+  border-radius: 5px;
+}
+.docs a:hover {
+  background: #eef1f4;
+}
+main {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+}
+iframe {
+  border: 0;
+  background: #fff;
+}
+#panel {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+#phone {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  padding: 10px 16px;
+  overflow: auto;
+  border-left: 1px solid var(--line);
+}
+#phone[hidden] {
+  display: none;
+}
+#phone label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.device {
+  position: relative;
+  flex: 1;
+  width: 384px;
+  min-height: 480px;
+  max-height: 820px;
+  padding: 10px;
+  background: #17212b;
+  border-radius: 34px;
+}
+#app {
+  width: 100%;
+  height: 100%;
+  border-radius: 25px;
+}
+#app-loading {
+  position: absolute;
+  inset: 45% 20px auto;
+  margin: 0;
+  text-align: center;
+}
+#app-loading[hidden] {
+  display: none;
+}
+#toast {
+  position: absolute;
+  z-index: 3;
+  top: 20px;
+  left: 20px;
+  right: 20px;
+  padding: 10px 14px;
+  cursor: pointer;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: 0 6px 20px rgb(0 0 0 / 30%);
+}
+#toast[hidden] {
+  display: none;
+}
+#toast b {
+  display: block;
+}
+dialog {
+  max-width: 560px;
+  border: 0;
+  border-radius: 12px;
+  padding: 22px 26px;
+  color: inherit;
+}
+dialog::backdrop {
+  background: rgb(0 0 0 / 45%);
+}
+dialog h1 {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+dialog li {
+  margin-bottom: 6px;
+}
+
+@media (max-width: 900px) {
+  header {
+    padding: 6px 8px;
+    gap: 6px;
+  }
+  nav {
+    margin-left: 0;
+    width: 100%;
+    gap: 6px;
+  }
+  nav button,
+  nav summary {
+    padding: 6px 9px;
+  }
+  .badge {
+    font-size: 13px;
+  }
+  main {
+    position: relative;
+  }
+  /* На телефоні людини «телефон працівника» займає весь екран без намальованого корпусу. */
+  #phone {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    padding: 6px 0 0;
+    background: #eef1f4;
+    border: 0;
+  }
+  .device {
+    width: 100%;
+    max-height: none;
+    min-height: 0;
+    padding: 0;
+    border-radius: 0;
+  }
+  #app {
+    border-radius: 0;
+  }
+}

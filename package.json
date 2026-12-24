@@ -1,0 +1,17 @@
+{
+  "name": "toolsnap-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs panel app site",
+    "serve": "node scripts/serve.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node --test --test-concurrency=3 tests/browser/*.test.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "playwright-core": "^1.66.1",
+    "prettier": "3.10.3"
+  }
+}
