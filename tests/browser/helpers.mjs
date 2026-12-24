@@ -25,7 +25,8 @@ export const open = async ({ width = 1440, height = 900, port = PORT, phone = fa
   await page.route(/tile\.openstreetmap\.org/, (route) => route.abort());
   await page.goto(`${LIVE ?? `http://127.0.0.1:${port}/ToolSnap.Demo/`}?quiet`);
   const panel = page.frameLocator("#panel");
-  await panel.getByText("Огляд").first().waitFor({ timeout: 45_000 });
+  await panel.getByText("Потребує уваги").first().waitFor({ timeout: 45_000 });
+  await page.waitForTimeout(700);
   const demo = {
     page,
     panel,
@@ -34,6 +35,8 @@ export const open = async ({ width = 1440, height = 900, port = PORT, phone = fa
     outside,
     report: () => page.evaluate(() => window.toolsnapShell.report()),
     go: async (path) => {
+      // Карта Leaflet кидає помилку, якщо піти зі сторінки посеред її анімації: дочекаймося кінця.
+      if (await panel.locator(".leaflet-container").count()) await page.waitForTimeout(1200);
       await page.locator("#panel").evaluate((frame, to) => (frame.contentWindow.location.hash = to), `#${path}`);
     },
     openPhone: async () => {
