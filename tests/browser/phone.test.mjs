@@ -113,6 +113,8 @@ describe("телефон і панель", { concurrency: 4 }, () => {
       await d.tap(/^Вхід у панель/);
       await d.page.waitForTimeout(500);
       await d.app.locator("input").first().click();
+      // Поле Flutter приймає клавіші не одразу після натискання: перша цифра губилася.
+      await d.page.waitForTimeout(250);
       await d.page.keyboard.type(code);
       await d.page.waitForTimeout(500);
       await d.app

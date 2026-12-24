@@ -2004,6 +2004,19 @@ export function createServer(
         note: row.description,
         closedAt: null,
       });
+    // Платить не працівник: повідомлення про пошкодження не лишається за ним боргом.
+    else if (
+      liability &&
+      !liability.closedAt &&
+      row.payer !== "worker" &&
+      ["Active", "Damaged"].includes(liability.status)
+    )
+      Object.assign(
+        liability,
+        find("tool-assignments", row.assignmentId)?.returnedAt
+          ? { status: "Returned", closedAt: now() }
+          : { status: "Active", compensationAmount: null, note: null },
+      );
     if (row.responsibleUserId && row.responsibleUserId !== user.id)
       push(row.responsibleUserId, "Рішення щодо пошкодження", row.description, "/liability");
     return row;
@@ -2334,8 +2347,13 @@ export function createServer(
       ? photoResponse(known)
       : photoResponse(db["tool-photos"].find((p) => p.toolId === item.toolId)?.fileId);
   });
+  const refundWithin = (row, amount) => {
+    if (Number(amount ?? 0) > rentalView(row).depositHeld)
+      refuse(400, "Повернути можна не більше за внесену заставу.", "rental_deposit_exceeded");
+  };
   on("POST", "rentals/:id/payments", ({ params, body }) => {
     const row = need("rentals", params.id);
+    if (body.kind === "deposit_out") refundWithin(row, body.amount);
     payment(row, body.amount, body.kind, body.note);
     return rentalView(row);
   });
@@ -2343,6 +2361,7 @@ export function createServer(
     const row = need("rentals", params.id);
     if (row.items.some((i) => i.handedOverAt && !i.returnedAt))
       refuse(409, "Спершу прийміть усі інструменти.", "rental_items_out");
+    refundWithin(row, body?.depositReturned);
     payment(row, body?.finalPayment, "final");
     payment(row, body?.depositReturned, "deposit_out");
     return rentalView(Object.assign(row, { status: "closed", closedAt: now(), note: body?.note ?? row.note }));

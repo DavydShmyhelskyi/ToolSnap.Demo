@@ -109,6 +109,27 @@ test("повернення з пошкодженням: репорт, рішен
   assert.ok(!(await rows(demo, "/tool-valuations/liabilities/debts")).some((l) => l.id === debt.id));
 });
 
+test("за пошкодження платить компанія: працівник нічого не винен", async () => {
+  const demo = await start();
+  const phone = demo.phone("mariia");
+  const tool = await freeTool(demo, "black+decker cd121");
+  const locationId = demo.data.locations[0].id;
+  await act(phone, "tool.take", { toolId: tool.id, locationId }, [photo("drill.jpg")]);
+  await act(phone, "tool.return", { toolId: tool.id, locationId, damaged: true, damageNote: "Тріщина" }, [
+    photo("drill-damaged.jpg"),
+    photo("drill-damaged.jpg", "damage"),
+  ]);
+  const report = (await rows(demo, "/damage-reports/open")).find((r) => r.toolId === tool.id && r.status === "new");
+  await demo.panel("PATCH", `/damage-reports/${report.id}/decide`, {
+    status: "closed",
+    payer: "company",
+    amount: null,
+  });
+
+  const mine = (await rows(demo, `/tool-valuations/liabilities/tool/${tool.id}`)).filter((l) => !l.closedAt);
+  assert.deepEqual(mine, []);
+});
+
 test("передача інструмента й техніки між людьми", async () => {
   const demo = await start();
   const tool = await freeTool(demo, "makita 5008mg");
@@ -180,6 +201,8 @@ test("оренда: створити, видати, прийняти, закри
   await demo.panel("POST", `/rentals/${again.id}/items/${again.items[0].id}/handover`);
   assert.equal((await demo.panel("POST", `/rentals/${again.id}/close`, {})).status, 409);
   await demo.panel("POST", `/rentals/${again.id}/items/${again.items[0].id}/return`, { damaged: false });
+  const tooMuch = await demo.panel("POST", `/rentals/${again.id}/payments`, { amount: 1001, kind: "deposit_out" });
+  assert.deepEqual([tooMuch.status, tooMuch.body.code], [400, "rental_deposit_exceeded"]);
   const closed = await demo.panel("POST", `/rentals/${again.id}/close`, { finalPayment: 200, depositReturned: 1000 });
   assert.equal(closed.body.balance, 0);
   assert.ok(item);
