@@ -1401,6 +1401,17 @@ export function createServer(
     if (name === "users") return { temporaryPassword: null, ...row };
     return row;
   };
+  const genericModel = (models, kinds, kindField, kindId, brandField, brandId) => {
+    const brands = models === "models" ? "brands" : "vehicle-brands";
+    const brand = brandId || idByTitle(brands, "generic");
+    const known = table(models).find((m) => m.isGeneric && m[kindField] === kindId && m[brandField] === brand);
+    if (known) return known.id;
+    const title = `${titleOf(kinds, kindId)} (generic)`;
+    const row = { id: uuid(), title, [brandField]: brand, [kindField]: kindId, isGeneric: true, isSystem: false };
+    if (models === "models") row.toolSubtypeId = null;
+    table(models).push(row);
+    return row.id;
+  };
   const save = (name, id, input) => {
     const fields = FIELDS[name] ?? refuse(405, "Цей довідник веде розробник застосунку.", "read_only");
     const row = id ? need(name, id) : { id: uuid() };
@@ -1409,6 +1420,18 @@ export function createServer(
       Object.keys(fields).map((key) => [key, input[key] !== undefined ? input[key] : (row[key] ?? fields[key])]),
     );
     if (DICTIONARY.has(name)) next.title = lower(next.title).trim();
+    // Модель можна не вказувати: сервер бере узагальнену для типу й бренду, а немає такої — створює.
+    if (name === "tools" && !next.modelId && input.toolTypeId)
+      next.modelId = genericModel("models", "tool-types", "toolTypeId", input.toolTypeId, "brandId", input.brandId);
+    if (name === "vehicles" && !next.vehicleModelId && input.vehicleCategoryId)
+      next.vehicleModelId = genericModel(
+        "vehicle-models",
+        "vehicle-categories",
+        "vehicleCategoryId",
+        input.vehicleCategoryId,
+        "vehicleBrandId",
+        input.vehicleBrandId,
+      );
     if (name === "vehicles") next.plateNumber = next.plateNumber.replace(/[\s-]/g, "").toUpperCase();
     if (name === "tools") next.toolStatusId ??= idByTitle("tool-statuses", "доступний");
     if (name === "vehicles") next.vehicleStatusId ??= idByTitle("vehicle-statuses", "в роботі");

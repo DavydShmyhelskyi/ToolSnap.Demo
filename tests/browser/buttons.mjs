@@ -12,6 +12,7 @@ export const buttons = (part, of, port) =>
     const all = routes(await json("site/data.json"));
     const demo = await open({ port });
     const found = [];
+    const covered = [];
     let clicked = 0;
     try {
       for (const path of all.filter((_, i) => i % of === part)) {
@@ -32,7 +33,15 @@ export const buttons = (part, of, port) =>
           if (await control.isDisabled().catch(() => true)) continue;
           const before = demo.problems.length;
           const missing = (await demo.report()).missing.length;
-          await control.click({ timeout: 1500 }).catch(() => {});
+          const pressed = await control.click({ timeout: 1500 }).then(
+            () => true,
+            () => false,
+          );
+          if (!pressed) {
+            // Кнопку перекрито або вона зникла: показуємо, а не вдаємо, що натиснули.
+            covered.push(`${path} «${label}»`);
+            continue;
+          }
           clicked++;
           await demo.page.waitForTimeout(250);
           const now = await demo.report();
@@ -40,7 +49,8 @@ export const buttons = (part, of, port) =>
           if (demo.problems.length > before) found.push(`${path} «${label}»: ${demo.problems.at(-1).slice(0, 200)}`);
         }
       }
-      console.log(`натиснуто ${clicked}`);
+      console.log(`натиснуто ${clicked}, не вдалося ${covered.length}: ${covered.join("; ")}`);
+      assert.ok(covered.length <= clicked / 20, "надто багато кнопок не натиснуто");
       assert.deepEqual(found, []);
     } finally {
       await demo.close();

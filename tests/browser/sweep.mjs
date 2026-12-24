@@ -25,7 +25,12 @@ export const sweep = (part, of, size) =>
           .waitFor({ state: "detached", timeout: 15_000 })
           .catch(() => found.push(`${path}: завантаження не скінчилося`));
         await demo.page.waitForTimeout(350);
-        const shown = await text();
+        // Екран вантажиться окремим файлом: на завантаженому комп'ютері текст з'являється не одразу.
+        let shown = await text();
+        for (let i = 0; i < 20 && shown.length < 15; i++) {
+          await demo.page.waitForTimeout(250);
+          shown = await text();
+        }
         if (shown.length < 15) found.push(`${path}: порожньо «${shown}»`);
         if (BAD.test(shown)) found.push(`${path}: ${shown.match(BAD)[0]}`);
         const wide = await demo.page
