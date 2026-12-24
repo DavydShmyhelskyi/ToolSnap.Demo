@@ -1177,21 +1177,17 @@ export function createServer(
       tools: list,
     };
   };
-  const kyivDay = (value) => new Date(value).toLocaleDateString("sv-SE", { timeZone: "Europe/Kyiv" });
-  const kyivStart = (day) => {
-    const guess = Date.parse(`${day}T00:00:00Z`);
-    const shift = Number(
-      new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Kyiv", hour: "2-digit", hourCycle: "h23" }).format(guess),
-    );
-    return guess - shift * 3_600_000;
-  };
+  // Справжній сервер рахує добу в поясі компанії. Тут «компанія» живе там, де відвідувач: панель бере «сьогодні» з його
+  // годинника, і з іншим поясом щойно надіслане випадало б із періоду.
+  const localDay = (value) => new Date(value).toLocaleDateString("sv-SE");
+  const dayStart = (day) => new Date(`${day}T00:00:00`).getTime();
   const workPeriod = (query) => {
-    const last = query.get("to")?.slice(0, 10) ?? kyivDay(now());
+    const last = query.get("to")?.slice(0, 10) ?? localDay(now());
     const next = new Date(Date.parse(`${last}T00:00:00Z`) + DAY).toISOString().slice(0, 10);
     const first =
       query.get("from")?.slice(0, 10) ??
       new Date(Date.parse(`${next}T00:00:00Z`) - 30 * DAY).toISOString().slice(0, 10);
-    return { from: kyivStart(first), to: kyivStart(next) };
+    return { from: dayStart(first), to: dayStart(next) };
   };
   const workTime = (query) => {
     const p = workPeriod(query);
@@ -1211,7 +1207,7 @@ export function createServer(
       row.workedMinutes += exactMinutes.get(shift.id);
       if (!shift.endedAt) row.openShifts++;
       if (shift.needsReview) row.needsReview++;
-      const day = kyivDay(shift.startedAt);
+      const day = localDay(shift.startedAt);
       (row.days[day] ??= { day, workedMinutes: 0 }).workedMinutes += exactMinutes.get(shift.id);
     }
     const list = Object.values(workers)

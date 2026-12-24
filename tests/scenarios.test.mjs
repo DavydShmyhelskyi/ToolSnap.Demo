@@ -232,6 +232,32 @@ test("через тиждень дані лишаються свіжими", asy
   assert.equal(future.length, 0);
 });
 
+test("щойно надісланий фотозвіт належить сьогоднішньому дню відвідувача в будь-якому поясі", async () => {
+  const before = process.env.TZ;
+  try {
+    // 18:30 у Нью-Йорку, у Києві вже 25-те; і навпаки — опівночі в Києві, коли за UTC ще 24-те.
+    for (const [zone, at, today] of [
+      ["America/New_York", "2026-12-24T23:30:00Z", "2026-12-24"],
+      ["Europe/Kyiv", "2026-12-24T22:46:00Z", "2026-12-25"],
+    ]) {
+      process.env.TZ = zone;
+      const demo = await start(at);
+      const data = { locationId: demo.data.locations[0].id, note: "Нічний", toolIds: [] };
+      const id = `00000000-0000-4000-9000-${String(++number).padStart(12, "0")}`;
+      const action = { id, type: "report.create", data, files: [photo("site.jpg")], occurredAt: at };
+      await demo.phone("andrii")("POST", "/sync", { cursor: null, actions: [action] });
+      const list = await rows(demo, `/work-reports?from=${today}&to=${today}`);
+      assert.ok(
+        list.some((r) => r.note === "Нічний"),
+        zone,
+      );
+    }
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
+});
+
 test("невідома адреса — помітна відмова, а не тиша", async () => {
   const demo = await start();
   const answer = await demo.panel("GET", "/nothing/here/at/all");

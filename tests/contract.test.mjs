@@ -2,6 +2,9 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { json, start } from "./helpers.mjs";
 
+// Відповіді записано зі справжнього сервера, а він рахує добу за Києвом.
+process.env.TZ = "Europe/Kyiv";
+
 const recorded = await json("tests/recorded.json");
 
 // Порядок списків сервер не обіцяє; дати пишуться по-різному; поточна зміна тривалості оренди росте.
