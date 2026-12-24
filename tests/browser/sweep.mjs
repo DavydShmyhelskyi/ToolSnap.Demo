@@ -25,8 +25,6 @@ export const sweep = (part, of, size) =>
           .waitFor({ state: "detached", timeout: 15_000 })
           .catch(() => found.push(`${path}: завантаження не скінчилося`));
         await demo.page.waitForTimeout(350);
-        // Карта Leaflet кидає помилку, якщо піти зі сторінки посеред її анімації: дочекаймося кінця.
-        if (await demo.panel.locator(".leaflet-container").count()) await demo.page.waitForTimeout(800);
         const shown = await text();
         if (shown.length < 15) found.push(`${path}: порожньо «${shown}»`);
         if (BAD.test(shown)) found.push(`${path}: ${shown.match(BAD)[0]}`);
