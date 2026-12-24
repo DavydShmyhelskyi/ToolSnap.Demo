@@ -109,6 +109,27 @@ test("повернення з пошкодженням: репорт, рішен
   assert.ok(!(await rows(demo, "/tool-valuations/liabilities/debts")).some((l) => l.id === debt.id));
 });
 
+test("за пошкодження платить компанія: працівник нічого не винен", async () => {
+  const demo = await start();
+  const phone = demo.phone("mariia");
+  const tool = await freeTool(demo, "black+decker cd121");
+  const locationId = demo.data.locations[0].id;
+  await act(phone, "tool.take", { toolId: tool.id, locationId }, [photo("drill.jpg")]);
+  await act(phone, "tool.return", { toolId: tool.id, locationId, damaged: true, damageNote: "Тріщина" }, [
+    photo("drill-damaged.jpg"),
+    photo("drill-damaged.jpg", "damage"),
+  ]);
+  const report = (await rows(demo, "/damage-reports/open")).find((r) => r.toolId === tool.id && r.status === "new");
+  await demo.panel("PATCH", `/damage-reports/${report.id}/decide`, {
+    status: "closed",
+    payer: "company",
+    amount: null,
+  });
+
+  const mine = (await rows(demo, `/tool-valuations/liabilities/tool/${tool.id}`)).filter((l) => !l.closedAt);
+  assert.deepEqual(mine, []);
+});
+
 test("передача інструмента й техніки між людьми", async () => {
   const demo = await start();
   const tool = await freeTool(demo, "makita 5008mg");
@@ -180,6 +201,8 @@ test("оренда: створити, видати, прийняти, закри
   await demo.panel("POST", `/rentals/${again.id}/items/${again.items[0].id}/handover`);
   assert.equal((await demo.panel("POST", `/rentals/${again.id}/close`, {})).status, 409);
   await demo.panel("POST", `/rentals/${again.id}/items/${again.items[0].id}/return`, { damaged: false });
+  const tooMuch = await demo.panel("POST", `/rentals/${again.id}/payments`, { amount: 1001, kind: "deposit_out" });
+  assert.deepEqual([tooMuch.status, tooMuch.body.code], [400, "rental_deposit_exceeded"]);
   const closed = await demo.panel("POST", `/rentals/${again.id}/close`, { finalPayment: 200, depositReturned: 1000 });
   assert.equal(closed.body.balance, 0);
   assert.ok(item);
@@ -207,6 +230,32 @@ test("через тиждень дані лишаються свіжими", asy
     (a) => Date.parse(a.takenAt) > Date.parse("2027-01-02T09:00:00Z"),
   );
   assert.equal(future.length, 0);
+});
+
+test("щойно надісланий фотозвіт належить сьогоднішньому дню відвідувача в будь-якому поясі", async () => {
+  const before = process.env.TZ;
+  try {
+    // 18:30 у Нью-Йорку, у Києві вже 25-те; і навпаки — опівночі в Києві, коли за UTC ще 24-те.
+    for (const [zone, at, today] of [
+      ["America/New_York", "2026-12-24T23:30:00Z", "2026-12-24"],
+      ["Europe/Kyiv", "2026-12-24T22:46:00Z", "2026-12-25"],
+    ]) {
+      process.env.TZ = zone;
+      const demo = await start(at);
+      const data = { locationId: demo.data.locations[0].id, note: "Нічний", toolIds: [] };
+      const id = `00000000-0000-4000-9000-${String(++number).padStart(12, "0")}`;
+      const action = { id, type: "report.create", data, files: [photo("site.jpg")], occurredAt: at };
+      await demo.phone("andrii")("POST", "/sync", { cursor: null, actions: [action] });
+      const list = await rows(demo, `/work-reports?from=${today}&to=${today}`);
+      assert.ok(
+        list.some((r) => r.note === "Нічний"),
+        zone,
+      );
+    }
+  } finally {
+    if (before === undefined) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
 });
 
 test("невідома адреса — помітна відмова, а не тиша", async () => {
