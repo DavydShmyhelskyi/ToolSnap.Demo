@@ -130,6 +130,26 @@ test("за пошкодження платить компанія: праців�
   assert.deepEqual(mine, []);
 });
 
+test("закрити репорт без платника не стирає борг, підтверджений у «Боргах»", async () => {
+  const demo = await start();
+  const phone = demo.phone("mariia");
+  const tool = await freeTool(demo, "black+decker cd121");
+  const locationId = demo.data.locations[0].id;
+  await act(phone, "tool.take", { toolId: tool.id, locationId }, [photo("drill.jpg")]);
+  await act(phone, "tool.return", { toolId: tool.id, locationId, damaged: true, damageNote: "Тріщина" }, [
+    photo("drill-damaged.jpg"),
+    photo("drill-damaged.jpg", "damage"),
+  ]);
+  const [debt] = await rows(demo, `/tool-valuations/liabilities/tool/${tool.id}`);
+  await demo.panel("PATCH", `/tool-valuations/liabilities/${debt.id}/damaged`, { compensationAmount: 100 });
+  const report = (await rows(demo, "/damage-reports/open")).find((r) => r.toolId === tool.id && r.status === "new");
+  const closed = await demo.panel("PATCH", `/damage-reports/${report.id}/decide`, { status: "closed" });
+
+  assert.deepEqual([closed.body.payer, closed.body.amount], ["worker", 100]);
+  const [after] = await rows(demo, `/tool-valuations/liabilities/tool/${tool.id}`);
+  assert.deepEqual([after.isDebt, after.compensationAmount], [true, 100]);
+});
+
 test("передача інструмента й техніки між людьми", async () => {
   const demo = await start();
   const tool = await freeTool(demo, "makita 5008mg");

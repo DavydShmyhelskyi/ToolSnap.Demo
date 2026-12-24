@@ -1982,17 +1982,20 @@ export function createServer(
   on("POST", "damage-reports", ({ user, body }) => damageReport(user, body));
   on("PATCH", "damage-reports/:id/decide", ({ params, body, user }) => {
     const row = need("damage-reports", params.id);
+    const debt = row.toolId && row.assignmentId && liabilityOf(row.assignmentId);
+    // Закрили без платника, а борг уже підтвердили в «Боргах»: платить працівник, сума звідти.
+    const confirmed = body.status === "closed" && !body.payer && debt?.status === "Damaged" && !debt.closedAt;
     Object.assign(row, {
       status: body.status,
-      payer: body.payer,
-      amount: body.amount,
+      payer: confirmed ? "worker" : body.payer,
+      amount: confirmed ? debt.compensationAmount : body.amount,
       repairCost: body.repairCost,
       decisionNote: body.note,
       maintenanceId: body.maintenanceId,
       decidedAt: now(),
       paidAt: body.paid ? (row.paidAt ?? now()) : row.paidAt,
     });
-    const liability = row.toolId && row.assignmentId && liabilityOf(row.assignmentId);
+    const liability = debt;
     if (liability && row.payer === "worker" && row.amount > 0 && row.status !== "rejected")
       Object.assign(liability, {
         status: "Damaged",
