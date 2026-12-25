@@ -34,8 +34,6 @@ const patch = async (file, what, replacement) => {
 if (parts.includes("panel")) {
   const folder = ".build/panel";
   checkout("AdminReact", folder);
-  // react-admin у робочій збірці повідомляє розробникам адресу сайту; демо нікуди нічого не надсилає.
-  await patch(`${folder}/src/admin/AdminApp.jsx`, /<Admin\r?\n/, "<Admin\n      disableTelemetry\n");
   // Панель живе не в корені домену, а логотип шукає від кореня.
   for (const file of ["admin/layout/Layout.jsx", "pages/sign-in/SignIn.jsx"])
     await patch(`${folder}/src/${file}`, /url\(\/logo\.png\)/g, `url(${BASE}panel/logo.png)`);

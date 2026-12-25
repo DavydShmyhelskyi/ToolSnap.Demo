@@ -150,6 +150,18 @@ test("закрити репорт без платника не стирає бо
   assert.deepEqual([after.isDebt, after.compensationAmount], [true, 100]);
 });
 
+test("борг за техніку: змінити суму й позначити сплаченим", async () => {
+  const demo = await start();
+  const [report] = await rows(demo, "/damage-reports");
+  const decide = async (body) => (await demo.panel("PATCH", `/damage-reports/${report.id}/decide`, body)).body;
+  Object.assign(report, { vehicleId: demo.data.vehicles[0].id, toolId: null });
+  await decide({ status: "closed", payer: "worker", amount: 5000 });
+  assert.equal((await decide({ status: "closed", payer: "worker", amount: 3000 })).amount, 3000);
+  const paid = await decide({ status: "closed", payer: "worker", paid: true });
+  assert.equal(paid.amount, 3000);
+  assert.ok(paid.paidAt);
+});
+
 test("передача інструмента й техніки між людьми", async () => {
   const demo = await start();
   const tool = await freeTool(demo, "makita 5008mg");
