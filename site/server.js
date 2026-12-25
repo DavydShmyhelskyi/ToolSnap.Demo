@@ -1987,12 +1987,13 @@ export function createServer(
     const confirmed = body.status === "closed" && !body.payer && debt?.status === "Damaged" && !debt.closedAt;
     Object.assign(row, {
       status: body.status,
-      payer: confirmed ? "worker" : body.payer,
-      amount: confirmed ? debt.compensationAmount : body.amount,
-      repairCost: body.repairCost,
-      decisionNote: body.note,
-      maintenanceId: body.maintenanceId,
-      decidedAt: now(),
+      // Чого не надіслали, те лишається: так «Сплачено» не стирає суму.
+      payer: confirmed ? "worker" : (body.payer ?? row.payer),
+      amount: confirmed ? debt.compensationAmount : (body.amount ?? row.amount),
+      repairCost: body.repairCost ?? row.repairCost,
+      decisionNote: body.note ?? row.decisionNote,
+      maintenanceId: body.maintenanceId ?? row.maintenanceId,
+      decidedAt: row.decidedAt ?? now(),
       paidAt: body.paid ? (row.paidAt ?? now()) : row.paidAt,
     });
     const liability = debt;
